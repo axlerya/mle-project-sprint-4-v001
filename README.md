@@ -39,10 +39,10 @@ jupyter lab
 
 ## Расчёт рекомендаций
 
-Код первой части — в `recommendations.ipynb` (выполняется сверху вниз, ~45 минут на 16 ядрах, пик памяти ~15 ГБ). Вспомогательные модули:
-- `src/config.py` — пути, дата разбиения (16.12.2022), размеры выдач, `random_state`;
-- `src/storage.py` — `save_parquet` / `load_parquet`: локальная копия в `data/<key>` + загрузка в `s3://<bucket>/<key>`;
-- `src/metrics.py` — precision@K, recall@K, coverage, novelty.
+Код первой части лежит в `recommendations.ipynb` (выполняется сверху вниз, ~45 минут на 16 ядрах, пик памяти ~15 ГБ). Вспомогательные модули:
+- `src/config.py`: пути, дата разбиения (16.12.2022), размеры выдач, `random_state`;
+- `src/storage.py`: функции `save_parquet` / `load_parquet` пишут локальную копию в `data/<key>` и загружают файл в `s3://<bucket>/<key>`;
+- `src/metrics.py`: precision@K, recall@K, coverage, novelty.
 
 Результаты в бакете:
 
@@ -55,7 +55,7 @@ jupyter lab
 | `recsys/recommendations/similar.parquet` | ALS i2i: 10 похожих для каждого трека |
 | `recsys/recommendations/recommendations.parquet` | итоговые: кандидаты ALS, переранжированные CatBoost |
 
-Метрики и выводы — в последнем разделе ноутбука.
+Метрики и выводы находятся в последнем разделе ноутбука.
 
 # Сервис рекомендаций
 
