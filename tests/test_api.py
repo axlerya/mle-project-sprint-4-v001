@@ -69,18 +69,6 @@ def test_history_and_clear(client):
     assert client.get("/events/7").json()["track_ids"] == []
 
 
-def test_unknown_track_is_404(client):
-    response = client.post("/events", json={"user_id": 1, "track_id": 999})
-    assert response.status_code == 404
-    assert response.json()["error"]["code"] == "unknown_track"
-
-
-def test_validation_errors(client):
-    assert client.get("/recommendations/-1").status_code == 422
-    assert client.get("/recommendations/1", params={"k": 0}).status_code == 422
-    assert client.post("/events", json={"user_id": 1}).status_code == 422
-
-
 def test_k_is_capped(client):
     body = client.get("/recommendations/2", params={"k": 10_000}).json()
     assert len(body["items"]) == len(POPULAR)

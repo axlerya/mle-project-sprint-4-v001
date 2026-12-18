@@ -2,12 +2,14 @@
 
 Внешний слой и точка сборки (composition root): здесь создаются
 адаптеры, из них собираются сценарии, а HTTP-обработчики только
-переводят запросы в вызовы сценариев и ответы в JSON.
+переводят запросы в вызовы сценариев и ответы в JSON. Схемы API лежат
+в `service/http/schemas.py`, обработка ошибок в `service/http/errors.py`.
 
 Запуск:
     uvicorn recommendations_service:app --host 127.0.0.1 --port 8000
 
 Эндпоинты:
+    GET    /docs                        документация API (Scalar)
     GET    /health                      состояние и объём загруженных данных
     GET    /recommendations/{user_id}   смешанные рекомендации (?k=10)
     POST   /events                      записать онлайн-прослушивание
@@ -25,8 +27,8 @@ from dataclasses import dataclass
 from typing import Annotated
 
 from fastapi import Depends, FastAPI, Path, Query, Request, status
-from fastapi.responses import JSONResponse
-from pydantic import BaseModel, Field
+from fastapi.routing import APIRoute
+from scalar_fastapi import AgentScalarConfig, add_scalar_reference
 
 from service.adapters.offline_store import (
     ParquetOfflineRecommendations,
@@ -34,80 +36,60 @@ from service.adapters.offline_store import (
     ParquetTrackCatalog,
 )
 from service.adapters.sql_events import SqlEventRepository, upgrade_to_head
-from service.domain import Recommendation, Source, TrackInfo
+from service.domain import Recommendation, TrackInfo
+from service.http import errors
+from service.http.schemas import (
+    ClearedResponse,
+    EventCreate,
+    EventCreated,
+    HealthResponse,
+    HistoryResponse,
+    RecommendationItem,
+    RecommendationsResponse,
+)
 from service.settings import ServiceSettings
 from service.use_cases import (
     AddEvent,
     ClearHistory,
     GetHistory,
     GetRecommendations,
-    UnknownTrackError,
 )
 
 logger = logging.getLogger("recommendations_service")
 
-UserId = Annotated[int, Path(ge=0, description="Идентификатор пользователя")]
+API_DESCRIPTION = """
+Сервис выдаёт рекомендации треков, смешивая онлайн- и офлайн-источники.
 
+**Офлайн-рекомендации** рассчитаны заранее: персональные (кандидаты ALS,
+переранжированные CatBoost) или, если их нет, топ популярных.
 
-# ---------------------------------------------------------------- схемы API
+**Онлайн-рекомендации** строятся по свежей истории: клиент отправляет
+прослушивания в `POST /events`, сервис берёт треки, похожие на последние
+прослушанные.
 
+**Смешивание:** нечётные позиции выдачи онлайн, чётные офлайн; если один
+источник пуст, выдача добирается из другого. Прослушанные онлайн треки и
+другие релизы тех же песен в выдачу не попадают.
 
-class EventCreate(BaseModel):
-    """Запрос на запись онлайн-прослушивания."""
+**Ошибки** всегда в одном формате:
+`{"error": {"code": "...", "message": "...", "details": ...}}`.
+"""
 
-    user_id: int = Field(ge=0)
-    track_id: int = Field(ge=0)
+TAGS = [
+    {
+        "name": "recommendations",
+        "description": "Смешанные онлайн- и офлайн-рекомендации",
+    },
+    {
+        "name": "events",
+        "description": "Онлайн-история прослушиваний пользователя",
+    },
+    {"name": "service", "description": "Состояние сервиса"},
+]
 
-
-class EventCreated(BaseModel):
-    """Подтверждение записи события."""
-
-    user_id: int
-    track_id: int
-
-
-class HistoryResponse(BaseModel):
-    """Онлайн-история пользователя, самые свежие треки первыми."""
-
-    user_id: int
-    track_ids: list[int]
-
-
-class ClearedResponse(BaseModel):
-    """Результат очистки истории."""
-
-    user_id: int
-    deleted: int
-
-
-class RecommendationItem(BaseModel):
-    """Один трек в выдаче."""
-
-    track_id: int
-    source: Source
-    artist: str | None = None
-    title: str | None = None
-
-
-class RecommendationsResponse(BaseModel):
-    """Смешанная выдача для пользователя."""
-
-    user_id: int
-    has_personal: bool = Field(
-        description="Есть ли у пользователя персональные офлайн-рекомендации",
-    )
-    online_history: list[int] = Field(
-        description="Онлайн-история, учтённая в выдаче (свежие первыми)",
-    )
-    items: list[RecommendationItem]
-
-
-class HealthResponse(BaseModel):
-    """Состояние сервиса."""
-
-    status: str
-    users_with_personal: int
-    catalog_tracks: int
+UserId = Annotated[
+    int, Path(ge=0, description="Идентификатор пользователя"),
+]
 
 
 def _to_item(
@@ -177,6 +159,11 @@ def get_container(request: Request) -> Container:
 ContainerDep = Annotated[Container, Depends(get_container)]
 
 
+def _operation_id(route: APIRoute) -> str:
+    """operationId = имя функции роута (удобно для генераторов SDK)."""
+    return route.name
+
+
 # -------------------------------------------------------------- приложение
 
 
@@ -212,38 +199,64 @@ def create_app(
     app = FastAPI(
         title="Рекомендации треков",
         version="1.0.0",
-        description="Смешивание онлайн- (похожие на свежие прослушивания) "
-        "и офлайн-рекомендаций (ALS + ранкер или топ популярных).",
+        description=API_DESCRIPTION,
+        openapi_tags=TAGS,
+        generate_unique_id_function=_operation_id,
         lifespan=lifespan,
+        # Документация API в Scalar вместо встроенных Swagger UI и ReDoc.
+        docs_url=None,
+        redoc_url=None,
     )
+    add_scalar_reference(
+        app,
+        route="/docs",
+        # Без телеметрии, ИИ-агента и панели Developer Tools (Share,
+        # Generate SDK): ничего не уходит наружу, кроме загрузки самого
+        # скрипта Scalar с CDN.
+        telemetry=False,
+        agent=AgentScalarConfig(disabled=True),
+        show_developer_tools="never",
+    )
+    errors.register_exception_handlers(app)
+    _register_routes(app)
+    return app
 
-    @app.exception_handler(UnknownTrackError)
-    async def unknown_track_handler(
-        request: Request, exc: UnknownTrackError,
-    ) -> JSONResponse:
-        return JSONResponse(
-            status_code=status.HTTP_404_NOT_FOUND,
-            content={"error": {"code": "unknown_track", "message": str(exc)}},
-        )
 
-    @app.get("/health", response_model=HealthResponse, tags=["service"])
-    def health(container: ContainerDep) -> HealthResponse:
-        return HealthResponse(
-            status="ok",
-            users_with_personal=container.users_with_personal,
-            catalog_tracks=container.catalog_tracks,
-        )
+def _register_routes(app: FastAPI) -> None:
+    """Объявляет эндпоинты."""
 
     @app.get(
         "/recommendations/{user_id}",
         response_model=RecommendationsResponse,
         tags=["recommendations"],
+        summary="Получить рекомендации",
+        response_description="Смешанная выдача с источником каждого трека",
+        responses=errors.COMMON,
     )
-    def recommendations(
+    def get_recommendations(
         user_id: UserId,
         container: ContainerDep,
-        k: Annotated[int | None, Query(ge=1)] = None,
+        k: Annotated[
+            int | None,
+            Query(
+                ge=1,
+                description="Сколько рекомендаций вернуть. По умолчанию "
+                "10 (`DEFAULT_K`); значения больше 100 (`MAX_K`) "
+                "уменьшаются до 100.",
+            ),
+        ] = None,
     ) -> RecommendationsResponse:
+        """Смешивает онлайн- и офлайн-рекомендации для пользователя.
+
+        - Есть онлайн-история: нечётные позиции заняты треками, похожими
+          на 3 последних прослушанных, чётные офлайн-рекомендациями.
+        - Нет онлайн-истории: выдача целиком офлайн.
+        - Нет персональных рекомендаций (новый пользователь): офлайн-часть
+          берётся из топа популярных. Неизвестный `user_id` это не ошибка,
+          а новый пользователь.
+
+        Прослушанные онлайн треки и другие релизы тех же песен исключаются.
+        """
         settings = container.settings
         size = min(k or settings.default_k, settings.max_k)
         result = container.get_recommendations.execute(user_id, size)
@@ -259,32 +272,80 @@ def create_app(
         response_model=EventCreated,
         status_code=status.HTTP_201_CREATED,
         tags=["events"],
+        summary="Записать прослушивание",
+        response_description="Прослушивание сохранено",
+        responses={**errors.UNKNOWN_TRACK, **errors.COMMON},
     )
-    def add_event(event: EventCreate, container: ContainerDep) -> EventCreated:
+    def add_event(
+        event: EventCreate, container: ContainerDep,
+    ) -> EventCreated:
+        """Сохраняет онлайн-прослушивание трека пользователем.
+
+        Последние прослушивания сразу учитываются в
+        `GET /recommendations/{user_id}`. Повторное прослушивание того же
+        трека сохраняется как новое событие.
+        """
         container.add_event.execute(event.user_id, event.track_id)
         return EventCreated(user_id=event.user_id, track_id=event.track_id)
 
     @app.get(
-        "/events/{user_id}", response_model=HistoryResponse, tags=["events"],
+        "/events/{user_id}",
+        response_model=HistoryResponse,
+        tags=["events"],
+        summary="Получить онлайн-историю",
+        response_description="Последние прослушивания, свежие первыми",
+        responses=errors.COMMON,
     )
-    def history(
+    def get_history(
         user_id: UserId,
         container: ContainerDep,
-        limit: Annotated[int, Query(ge=1, le=1000)] = 10,
+        limit: Annotated[
+            int,
+            Query(ge=1, le=1000, description="Сколько последних событий "
+                  "вернуть, от 1 до 1000"),
+        ] = 10,
     ) -> HistoryResponse:
+        """Возвращает онлайн-историю пользователя, свежие треки первыми.
+
+        Пустой список, если пользователь ещё ничего не слушал.
+        """
         tracks = container.get_history.execute(user_id, limit)
         return HistoryResponse(user_id=user_id, track_ids=tracks)
 
     @app.delete(
-        "/events/{user_id}", response_model=ClearedResponse, tags=["events"],
+        "/events/{user_id}",
+        response_model=ClearedResponse,
+        tags=["events"],
+        summary="Очистить онлайн-историю",
+        response_description="Сколько событий удалено",
+        responses=errors.COMMON,
     )
     def clear_history(
         user_id: UserId, container: ContainerDep,
     ) -> ClearedResponse:
+        """Удаляет всю онлайн-историю пользователя.
+
+        Операция идемпотентна: для пользователя без истории возвращает
+        `deleted: 0`. Офлайн-рекомендации не затрагиваются.
+        """
         deleted = container.clear_history.execute(user_id)
         return ClearedResponse(user_id=user_id, deleted=deleted)
 
-    return app
+    @app.get(
+        "/health",
+        response_model=HealthResponse,
+        tags=["service"],
+        summary="Проверить состояние",
+        response_description="Сервис готов, данные загружены",
+        responses=errors.INTERNAL,
+    )
+    def health(container: ContainerDep) -> HealthResponse:
+        """Проверка готовности и объём загруженных офлайн-данных."""
+        return HealthResponse(
+            status="ok",
+            users_with_personal=container.users_with_personal,
+            catalog_tracks=container.catalog_tracks,
+        )
 
 
 app = create_app()
@@ -293,5 +354,4 @@ app = create_app()
 if __name__ == "__main__":
     import uvicorn
 
-    logging.basicConfig(level=logging.INFO)
     uvicorn.run("recommendations_service:app", host="127.0.0.1", port=8000)

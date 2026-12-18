@@ -164,3 +164,4 @@ ipywidgets==8.1.9
 sqlalchemy==2.1.10
 alembic==1.20.1
 pytest==9.2.0
+scalar-fastapi==1.14.1
