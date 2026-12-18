@@ -1,72 +1,70 @@
-# Подготовка виртуальной машины
+# Рекомендательная система для Яндекс Музыки
 
-## Склонируйте репозиторий
+Проект выполнен **локально** (Windows 11, Python 3.12), без виртуальной машины. Данные и рекомендации сохраняются в персональный S3-бакет (Yandex Object Storage) и в локальную копию `data/recsys/`.
 
-Склонируйте репозиторий проекта:
+## Подготовка окружения
 
-```
-git clone https://github.com/yandex-praktikum/mle-project-sprint-4-v001.git
-```
-
-## Активируйте виртуальное окружение
-
-Используйте то же самое виртуальное окружение, что и созданное для работы с уроками. Если его не существует, то его следует создать.
-
-Создать новое виртуальное окружение можно командой:
-
-```
-python3 -m venv env_recsys_start
-```
-
-После его инициализации следующей командой
-
-```
-. env_recsys_start/bin/activate
-```
-
-установите в него необходимые Python-пакеты следующей командой
-
-```
+```bash
+git clone <url этого репозитория>
+cd reco-1
+python -m venv .venv
+.venv\Scripts\activate          # Linux/macOS: . .venv/bin/activate
 pip install -r requirements.txt
 ```
 
-### Скачайте файлы с данными
+### Ключи S3
 
-Для начала работы понадобится три файла с данными:
+Скопируйте `.env.example` в `.env` и заполните значения (файл `.env` в git не попадает):
+
+```
+S3_ENDPOINT_URL=https://storage.yandexcloud.net
+S3_REGION=ru-central1
+S3_BUCKET_NAME=<бакет>
+AWS_ACCESS_KEY_ID=<ключ>
+AWS_SECRET_ACCESS_KEY=<секрет>
+```
+
+### Данные
+
+Скачайте три файла в `data/raw/`:
 - [tracks.parquet](https://storage.yandexcloud.net/mle-data/ym/tracks.parquet)
 - [catalog_names.parquet](https://storage.yandexcloud.net/mle-data/ym/catalog_names.parquet)
 - [interactions.parquet](https://storage.yandexcloud.net/mle-data/ym/interactions.parquet)
- 
-Скачайте их в директорию локального репозитория. Для удобства вы можете воспользоваться командой wget:
 
-```
-wget https://storage.yandexcloud.net/mle-data/ym/tracks.parquet
+### Jupyter Lab
 
-wget https://storage.yandexcloud.net/mle-data/ym/catalog_names.parquet
-
-wget https://storage.yandexcloud.net/mle-data/ym/interactions.parquet
+```bash
+jupyter lab
 ```
 
-## Запустите Jupyter Lab
+## Расчёт рекомендаций
 
-Запустите Jupyter Lab в командной строке
+Код первой части — в `recommendations.ipynb` (выполняется сверху вниз, ~45 минут на 16 ядрах, пик памяти ~15 ГБ). Вспомогательные модули:
+- `src/config.py` — пути, дата разбиения (16.12.2022), размеры выдач, `random_state`;
+- `src/storage.py` — `save_parquet` / `load_parquet`: локальная копия в `data/<key>` + загрузка в `s3://<bucket>/<key>`;
+- `src/metrics.py` — precision@K, recall@K, coverage, novelty.
 
-```
-jupyter lab --ip=0.0.0.0 --no-browser
-```
+Результаты в бакете:
 
-# Расчёт рекомендаций
+| путь | содержимое |
+|---|---|
+| `recsys/data/items.parquet` | 1 млн треков: id альбомов, исполнителей, жанров и их названия |
+| `recsys/data/events.parquet` | 222,6 млн прослушиваний |
+| `recsys/recommendations/top_popular.parquet` | топ-100 популярных за последние 4 недели train |
+| `recsys/recommendations/personal_als.parquet` | ALS: 50 треков для каждого из 1,34 млн пользователей |
+| `recsys/recommendations/similar.parquet` | ALS i2i: 10 похожих для каждого трека |
+| `recsys/recommendations/recommendations.parquet` | итоговые: кандидаты ALS, переранжированные CatBoost |
 
-Код для выполнения первой части проекта находится в файле `recommendations.ipynb`. Изначально, это шаблон. Используйте его для выполнения первой части проекта.
+Метрики и выводы — в последнем разделе ноутбука.
 
 # Сервис рекомендаций
 
-Код сервиса рекомендаций находится в файле `recommendations_service.py`.
+Код сервиса рекомендаций находится в файле `recommendations_service.py` (часть 2 проекта).
 
 <*укажите здесь необходимые шаги для запуска сервиса рекомендаций*>
 
 # Инструкции для тестирования сервиса
 
-Код для тестирования сервиса находится в файле `test_service.py`.
+Код для тестирования сервиса находится в файле `test_service.py` (часть 2 проекта).
 
 <*укажите здесь необходимые шаги для тестирования сервиса рекомендаций*>
