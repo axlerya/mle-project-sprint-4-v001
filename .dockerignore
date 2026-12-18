@@ -1,0 +1,11 @@
+# Белый список: в образ попадает только код сервиса.
+# .env (ключи S3), .venv, данные и ноутбук остаются снаружи.
+*
+!requirements-service.txt
+!alembic.ini
+!recommendations_service.py
+!migrations/
+!service/
+!src/
+**/__pycache__
+**/*.pyc

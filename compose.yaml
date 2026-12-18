@@ -1,0 +1,27 @@
+# Сервис рекомендаций в Docker.
+#
+#   docker compose up --build -d
+#   python test_service.py            # проверка, сервис на :8000
+#   docker compose down               # остановить (тома сохраняются)
+#
+# Офлайн-данные: по умолчанию том recsys-data; при первом старте файлы
+# скачиваются из S3 (ключи из .env). Чтобы взять уже скачанную локальную
+# копию, задайте RECSYS_DATA_DIR=./data/recsys (в окружении или в .env).
+
+services:
+  recommendations:
+    build: .
+    image: reco-service:latest
+    ports:
+      - "${SERVICE_PORT:-8000}:8000"
+    env_file:
+      - path: .env
+        required: false
+    volumes:
+      - ${RECSYS_DATA_DIR:-recsys-data}:/app/data/recsys
+      - events-data:/app/data/service
+    restart: unless-stopped
+
+volumes:
+  recsys-data:
+  events-data:
