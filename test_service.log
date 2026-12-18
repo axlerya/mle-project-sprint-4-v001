@@ -1,0 +1,92 @@
+2026-12-18 06:59:28,221 INFO Тестирование сервиса http://127.0.0.1:8000
+2026-12-18 06:59:28,221 INFO === Сервис доступен
+2026-12-18 06:59:28,227 INFO   {'status': 'ok', 'users_with_personal': 1342566, 'catalog_tracks': 1000000}
+2026-12-18 06:59:28,227 INFO   ok    статус ok
+2026-12-18 06:59:28,227 INFO   ok    персональные рекомендации загружены
+2026-12-18 06:59:28,227 INFO === 1. Пользователь без персональных рекомендаций (user_id=47)
+2026-12-18 06:59:28,237 INFO   user_id=47 has_personal=False online_history=[]
+2026-12-18 06:59:28,237 INFO    1. offline_popular     83063895  HammAli & Navai — Птичка
+2026-12-18 06:59:28,237 INFO    2. offline_popular     81848875  Galibri & Mavik — Федерико Феллини
+2026-12-18 06:59:28,237 INFO    3. offline_popular     60292250  The Weeknd — Blinding Lights
+2026-12-18 06:59:28,237 INFO    4. offline_popular     65851540  Dabro — Юность
+2026-12-18 06:59:28,237 INFO    5. offline_popular     78426489  Minelli — Rampampam
+2026-12-18 06:59:28,237 INFO    6. offline_popular     84382282  Джарахов — Я в моменте
+2026-12-18 06:59:28,237 INFO    7. offline_popular     75944934  Masked Wolf — Astronaut In The Ocean
+2026-12-18 06:59:28,237 INFO    8. offline_popular     76434671  Султан Лагучев — Горький вкус
+2026-12-18 06:59:28,237 INFO    9. offline_popular     51516485  Billie Eilish — bad guy
+2026-12-18 06:59:28,237 INFO   10. offline_popular     93126179  Люся Чеботина — Солнце Монако
+2026-12-18 06:59:28,237 INFO   ok    персональных рекомендаций нет
+2026-12-18 06:59:28,238 INFO   ok    выдача из 10 треков
+2026-12-18 06:59:28,238 INFO   ok    вся выдача из топа популярных
+2026-12-18 06:59:28,238 INFO === 2. Есть персональные рекомендации, нет онлайн-истории (user_id=122675)
+2026-12-18 06:59:28,246 INFO   user_id=122675 has_personal=True online_history=[]
+2026-12-18 06:59:28,246 INFO    1. offline_personal    49671841  FACE — Юморист
+2026-12-18 06:59:28,246 INFO    2. offline_personal    48922805  FACE — МОЙ КАЛАШНИКОВ
+2026-12-18 06:59:28,246 INFO    3. offline_personal    45239765  Big Baby Tape — Gimme The Loot
+2026-12-18 06:59:28,246 INFO    4. offline_personal    59523137  Big Baby Tape — Trap Luv
+2026-12-18 06:59:28,246 INFO    5. offline_personal    56633029  kizaru — Дежавю
+2026-12-18 06:59:28,246 INFO    6. offline_personal    61025916  ALIZADE — Gucci
+2026-12-18 06:59:28,246 INFO    7. offline_personal    43528295  GONE.Fludd — Сахарный человек
+2026-12-18 06:59:28,246 INFO    8. offline_personal    41920901  LIZER — Пачка сигарет
+2026-12-18 06:59:28,246 INFO    9. offline_personal    57175802  MORGENSHTERN — Новый мерин
+2026-12-18 06:59:28,246 INFO   10. offline_personal    61693507  MORGENSHTERN — РАТАТАТАТА
+2026-12-18 06:59:28,246 INFO   ok    персональные рекомендации есть
+2026-12-18 06:59:28,246 INFO   ok    онлайн-история пуста
+2026-12-18 06:59:28,246 INFO   ok    выдача из 10 треков
+2026-12-18 06:59:28,246 INFO   ok    вся выдача из персональных офлайн-рекомендаций
+2026-12-18 06:59:28,247 INFO === 3. Есть персональные рекомендации и онлайн-история (user_id=1063908)
+2026-12-18 06:59:28,274 INFO   до онлайн-событий (только офлайн):
+2026-12-18 06:59:28,275 INFO   user_id=1063908 has_personal=True online_history=[]
+2026-12-18 06:59:28,275 INFO    1. offline_personal    46409994  Phantogram — When I'm Small
+2026-12-18 06:59:28,275 INFO    2. offline_personal    10883353  Disclosure — You & Me
+2026-12-18 06:59:28,275 INFO    3. offline_personal    24164260  Benny Sings — Don't Sing
+2026-12-18 06:59:28,275 INFO    4. offline_personal    21133234  M83 — Midnight City
+2026-12-18 06:59:28,275 INFO    5. offline_personal    24522533  Foals — Mountain at My Gates
+2026-12-18 06:59:28,275 INFO    6. offline_personal    45411741  Bicep — Glue
+2026-12-18 06:59:28,275 INFO    7. offline_personal    18398443  Big Data — Dangerous
+2026-12-18 06:59:28,275 INFO    8. offline_personal    24488815  Tame Impala — The Less I Know The Better
+2026-12-18 06:59:28,275 INFO    9. offline_personal    21738296  Stereophonics — Maybe Tomorrow
+2026-12-18 06:59:28,275 INFO   10. offline_personal    19053218  TV On The Radio — Happy Idiot
+2026-12-18 06:59:28,305 INFO   ok    событие 15848340 записано
+2026-12-18 06:59:28,337 INFO   ok    событие 16161246 записано
+2026-12-18 06:59:28,367 INFO   ok    событие 17562661 записано
+2026-12-18 06:59:28,370 INFO   ok    история возвращается от свежих к старым
+2026-12-18 06:59:28,382 INFO   после онлайн-событий (смешанная выдача):
+2026-12-18 06:59:28,382 INFO   user_id=1063908 has_personal=True online_history=[17562661, 16161246, 15848340]
+2026-12-18 06:59:28,382 INFO    1. online              23932939  Jamie xx — Obvs
+2026-12-18 06:59:28,382 INFO    2. offline_personal    46409994  Phantogram — When I'm Small
+2026-12-18 06:59:28,382 INFO    3. online                565132  Crystal Castles — Intimate
+2026-12-18 06:59:28,382 INFO    4. offline_personal    10883353  Disclosure — You & Me
+2026-12-18 06:59:28,382 INFO    5. online                565127  Crystal Castles — Pap Smear
+2026-12-18 06:59:28,382 INFO    6. offline_personal    24164260  Benny Sings — Don't Sing
+2026-12-18 06:59:28,382 INFO    7. online              16161242  Crystal Castles — Untrust Us
+2026-12-18 06:59:28,382 INFO    8. offline_personal    24522533  Foals — Mountain at My Gates
+2026-12-18 06:59:28,382 INFO    9. online                565128  Crystal Castles — Baptism
+2026-12-18 06:59:28,382 INFO   10. offline_personal    45411741  Bicep — Glue
+2026-12-18 06:59:28,382 INFO   ok    персональные рекомендации есть
+2026-12-18 06:59:28,382 INFO   ok    учтены все онлайн-события
+2026-12-18 06:59:28,382 INFO   ok    выдача из 10 треков
+2026-12-18 06:59:28,382 INFO   ok    нет повторов
+2026-12-18 06:59:28,382 INFO   ok    прослушанные онлайн треки не рекомендуются
+2026-12-18 06:59:28,382 INFO   ok    другие релизы прослушанных песен тоже не рекомендуются
+2026-12-18 06:59:28,383 INFO   ok    чередование: нечётные позиции онлайн, чётные офлайн
+2026-12-18 06:59:28,383 INFO   ok    офлайн-часть сохраняет порядок персональных рекомендаций
+2026-12-18 06:59:28,383 INFO   ok    онлайн-история изменила выдачу
+2026-12-18 06:59:28,383 INFO === 4. Дополнительно: нет персональных, но есть онлайн-история (user_id=47)
+2026-12-18 06:59:28,417 INFO   user_id=47 has_personal=False online_history=[15848340]
+2026-12-18 06:59:28,417 INFO    1. online              21696786  Bag Raiders — Shooting Stars
+2026-12-18 06:59:28,417 INFO    2. offline_popular     83063895  HammAli & Navai — Птичка
+2026-12-18 06:59:28,417 INFO    3. online              20965499  Foster The People — Pumped Up Kicks
+2026-12-18 06:59:28,417 INFO    4. offline_popular     81848875  Galibri & Mavik — Федерико Феллини
+2026-12-18 06:59:28,417 INFO    5. online              14309434  Capital Cities — Kangaroo Court
+2026-12-18 06:59:28,417 INFO    6. offline_popular     60292250  The Weeknd — Blinding Lights
+2026-12-18 06:59:28,417 INFO    7. online               1526740  The Naked And Famous — Young Blood
+2026-12-18 06:59:28,417 INFO    8. offline_popular     65851540  Dabro — Юность
+2026-12-18 06:59:28,418 INFO    9. online               2209486  Justice — Civilization
+2026-12-18 06:59:28,418 INFO   10. offline_popular     78426489  Minelli — Rampampam
+2026-12-18 06:59:28,418 INFO   ok    смешаны онлайн-рекомендации и топ популярных
+2026-12-18 06:59:28,418 INFO   ok    другой релиз прослушанной песни не рекомендуется
+2026-12-18 06:59:28,424 INFO === 5. Дополнительно: ошибки ввода
+2026-12-18 06:59:28,427 INFO   ok    неизвестный трек: 404
+2026-12-18 06:59:28,429 INFO   ok    k=0: 422
+2026-12-18 06:59:28,434 INFO Итог: все проверки пройдены
