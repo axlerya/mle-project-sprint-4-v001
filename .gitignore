@@ -35,3 +35,8 @@ start-jupyter.ps1
 .mypy_cache/
 catboost_info/
 env_recsys_start/
+
+# --- сервис рекомендаций
+data/service/
+*.db
+!test_service.log
