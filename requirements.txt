@@ -158,7 +158,6 @@ webcolors==25.10.0
 websocket-client==1.9.2
 websockets==17.4
 catboost==1.2.8
-boto3==1.45.3
 implicit==0.7.3
 ipywidgets==8.1.9
 sqlalchemy==2.1.10

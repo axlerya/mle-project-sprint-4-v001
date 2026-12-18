@@ -4,9 +4,8 @@
 #   python test_service.py            # проверка, сервис на :8000
 #   docker compose down               # остановить (тома сохраняются)
 #
-# Офлайн-данные: по умолчанию том recsys-data; при первом старте файлы
-# скачиваются из S3 (ключи из .env). Чтобы взять уже скачанную локальную
-# копию, задайте RECSYS_DATA_DIR=./data/recsys (в окружении или в .env).
+# Офлайн-данные сервис читает прямо из S3 (ключи из .env), онлайн-история
+# хранится в томе events-data.
 
 services:
   recommendations:
@@ -18,10 +17,8 @@ services:
       - path: .env
         required: false
     volumes:
-      - ${RECSYS_DATA_DIR:-recsys-data}:/app/data/recsys
       - events-data:/app/data/service
     restart: unless-stopped
 
 volumes:
-  recsys-data:
   events-data:

@@ -4,7 +4,7 @@ from pathlib import Path
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parent.parent
-DATA_ROOT = ROOT / "data"          # локальная копия; ключи S3 = пути внутри этой папки
+DATA_ROOT = ROOT / "data"          # служебные файлы (сырые данные, catboost_info)
 RAW_DIR = DATA_ROOT / "raw"        # исходные parquet из задания
 
 RANDOM_STATE = 42

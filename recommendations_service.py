@@ -123,7 +123,7 @@ class Container:
 
 def build_container(settings: ServiceSettings) -> Container:
     """Загружает офлайн-данные, готовит базу и собирает сценарии."""
-    from src.storage import load_parquet  # S3 + локальная копия
+    from src.storage import load_parquet  # чтение прямо из S3
 
     def loader(key: str, columns: list[str]):
         return load_parquet(key, columns=columns)

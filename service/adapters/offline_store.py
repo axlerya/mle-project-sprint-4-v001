@@ -20,7 +20,7 @@ from service.domain import TrackInfo
 logger = logging.getLogger(__name__)
 
 # Загрузчик таблиц: (ключ файла, колонки) -> DataFrame.
-# В сервисе это src.storage.load_parquet (локальная копия или S3).
+# В сервисе это src.storage.load_parquet (чтение прямо из S3).
 TableLoader = Callable[[str, list[str]], pd.DataFrame]
 
 
