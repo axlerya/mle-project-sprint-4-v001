@@ -5,8 +5,8 @@
 ## Подготовка окружения
 
 ```bash
-git clone <url этого репозитория>
-cd reco-1
+git clone https://github.com/axlerya/mle-project-sprint-4-v001.git
+cd mle-project-sprint-4-v001
 python -m venv .venv
 .venv\Scripts\activate          # Linux/macOS: . .venv/bin/activate
 pip install -r requirements.txt
