@@ -40,3 +40,6 @@ env_recsys_start/
 data/service/
 *.db
 !test_service.log
+
+# --- внутренняя спецификация
+SPEC.md
